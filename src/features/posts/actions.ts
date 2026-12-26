@@ -89,7 +89,10 @@ export async function deletePost(id: string, boardPath = '/community/free') {
     ? await postContentQuery.maybeSingle()
     : await postContentQuery.eq('user_id', user.id).single()
 
-  if (post?.content) {
+  // 권한이 없으면 첨부·영상을 지우기 전에 멈춘다
+  if (!post) throw new Error('삭제할 수 없는 게시글입니다.')
+
+  if (post.content) {
     const imagePaths = extractStorageImagePaths(post.content)
     if (imagePaths.length > 0) {
       await supabase.storage.from('post-images').remove(imagePaths)
@@ -97,7 +100,7 @@ export async function deletePost(id: string, boardPath = '/community/free') {
   }
 
   // thumbnail_url이 Supabase Storage 파일인 경우 삭제
-  if (post?.thumbnail_url) {
+  if (post.thumbnail_url) {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
     const bucketPrefix = `${supabaseUrl}/storage/v1/object/public/post-images/`
     if (post.thumbnail_url.startsWith(bucketPrefix)) {
