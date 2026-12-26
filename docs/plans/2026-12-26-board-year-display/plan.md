@@ -1,7 +1,7 @@
 # 구현 계획: 게시판 날짜 연도 표시 + 연도 버튼 자동 생성
 
 - spec: ./spec.md
-- 상태: 진행 중
+- 상태: 검증 완료
 
 ## Context (개요)
 
@@ -35,9 +35,9 @@
 - [x] 작업 3: 접근 제한 게시판 6개에 적용, 기존 상수 삭제
 
 ### 체크포인트: 연도 목록
-- [ ] `npx vitest run` · `npx tsc --noEmit` 통과
-- [ ] 메시지·행사앨범의 연도 버튼과 필터가 이전과 같게 동작
-- [ ] 사용자 확인 후 다음으로 진행
+- [x] `npx vitest run` · `npx tsc --noEmit` 통과
+- [x] 메시지·행사앨범의 연도 버튼과 필터가 이전과 같게 동작
+- [x] 사용자 확인 후 다음으로 진행
 
 ### 2단계: 날짜 형식 통일
 - [x] 작업 4: 메인과 공지사항에 적용하고 칸 폭 확정
@@ -47,8 +47,8 @@
 - [x] 작업 6: 문서 갱신
 
 ### 체크포인트: 완료
-- [ ] `npx vitest run` · 변경 파일 `npx eslint` · `npx tsc --noEmit` · `npm run build` 통과
-- [ ] spec 성공 기준 충족, REVIEW 준비됨
+- [x] `npx vitest run` · 변경 파일 `npx eslint` · `npx tsc --noEmit` · `npm run build` 통과
+- [x] spec 성공 기준 충족, REVIEW 준비됨
 
 ## 작업 상세
 
@@ -61,7 +61,7 @@
 - [x] 마지막 항목은 `2022년도`, 2026년 결과는 기존 상수와 같은 5개
 
 **검증:**
-- [ ] `npx vitest run`
+- [x] `npx vitest run`
 
 **의존:** 없음 / **규모:** S
 **예상 파일:** `src/lib/date.ts`, `src/lib/date.test.ts`(신규, 첫 줄 한국어 주석)
@@ -74,8 +74,8 @@
 - [x] `?category=2025년도`는 해당 글만, 목록에 없는 값은 `전체`를 보여 준다
 
 **검증:**
-- [ ] `npx tsc --noEmit`
-- [ ] 수동 확인: 개발 서버에서 두 목록의 버튼과 필터 확인
+- [x] `npx tsc --noEmit`
+- [x] 수동 확인: 개발 서버에서 두 목록의 버튼과 필터 확인
 
 **의존:** 작업 1 / **규모:** M
 **예상 파일:** `src/app/community/message/`의 `page.tsx`·`new/page.tsx`·`[id]/edit/page.tsx`, `src/app/community/album/page.tsx`, `src/features/gallery/GalleryForm.tsx`
@@ -88,9 +88,9 @@
 - [x] `ALLOWED_EMAILS`, 접근 가드, 조회 조건은 diff에 없다
 
 **검증:**
-- [ ] `npx tsc --noEmit`, `git diff --stat`로 대상 파일 확인
-- [ ] 수동 확인: 로그아웃 상태로 6개 경로에 직접 접속하면 전처럼 차단된다
-- [ ] 수동 확인(사용자): 허용 계정으로 로그인해 목록 버튼, 글쓰기 분류, 기존 글 수정의 분류 선택 확인
+- [x] `npx tsc --noEmit`, `git diff --stat`로 대상 파일 확인
+- [x] 수동 확인: 로그아웃 상태로 6개 경로에 직접 접속하면 전처럼 차단된다
+- [x] 수동 확인(사용자): 허용 계정으로 로그인해 목록 버튼, 글쓰기 분류, 기존 글 수정의 분류 선택 확인
 
 **의존:** 작업 2 / **규모:** M (기계적 반복)
 **예상 파일:** 위 6개 게시판의 `page.tsx`·`new/page.tsx`·`[id]/edit/page.tsx`, `src/lib/constants.ts`
@@ -104,8 +104,8 @@
 - [x] 360px·640px·1280px에서 가로 스크롤이 없고 날짜가 줄바꿈되지 않는다
 
 **검증:**
-- [ ] `npx vitest run` (`formatYMD`의 한국 시간 연말 경계 테스트 추가)
-- [ ] 수동 확인: `agent-browser`로 세 폭을 측정하고, 폭마다 스크린샷 1장
+- [x] `npx vitest run` (`formatYMD`의 한국 시간 연말 경계 테스트 추가)
+- [x] 수동 확인: `agent-browser`로 세 폭을 측정하고, 폭마다 스크린샷 1장
 
 **의존:** 없음 (순서상 1단계 이후) / **규모:** S
 **예상 파일:** `src/app/page.tsx`, `src/app/news/notice/page.tsx`, `src/lib/date.test.ts`
@@ -118,8 +118,8 @@
 - [x] 공개 목록 4개와 메시지에서 날짜가 `YYYY.MM.DD`로 나온다
 
 **검증:**
-- [ ] `npx tsc --noEmit`, `npm run build`
-- [ ] 수동 확인: 공개 목록 5개를 360px·1280px에서 확인. 접근 제한 6개는 작업 3의 사용자 확인 때 함께 본다
+- [x] `npx tsc --noEmit`, `npm run build`
+- [ ] 수동 확인: 공개 목록 5개를 360px·1280px에서 확인. 접근 제한 6개는 작업 3의 사용자 확인 때 함께 본다 — 공개 5개 확인 완료, 접근 제한 6개의 날짜는 로그인 확인 남음(verify.md)
 
 **의존:** 작업 3, 4 / **규모:** M (기계적 반복)
 **예상 파일:** 위 11개 `page.tsx`, `src/lib/date.ts`
