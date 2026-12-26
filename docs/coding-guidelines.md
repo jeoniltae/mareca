@@ -7,6 +7,7 @@
 - Supabase 클라이언트를 컴포넌트 내부에서 직접 생성 금지 → `lib/supabase.ts`에서 import
 - 인라인 스타일 금지 → Tailwind 클래스 사용
 - `console.log` 커밋 금지
+- 게시글 본문을 `dangerouslySetInnerHTML`에 그대로 넣기 금지 → `sanitizeContent()`(`lib/sanitize-content.ts`)를 거친다. 에디터에 서식 확장을 추가하면 그 허용 목록도 함께 고친다
 - 요청 범위 밖의 기존 파일 수정 금지 — 지침은 신규 파일 또는 직접 수정 요청된 파일에만 적용
 
 ---

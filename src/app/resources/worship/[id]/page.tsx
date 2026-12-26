@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation'
 import { ViewTracker } from '@/features/posts/ViewTracker'
 import { PostActions } from '@/features/posts/PostActions'
 import { getIsAdmin } from '@/lib/admin'
+import { sanitizeContent } from '@/lib/sanitize-content'
 import { PostImageGallery } from '@/features/posts/PostImageGallery'
 import { PostFileDownloadList } from '@/features/posts/PostFileDownloadList'
 import { Eye, Calendar, Tag, User } from 'lucide-react'
@@ -106,7 +107,7 @@ export default async function WorshipPostDetailPage({ params }: Props) {
 
         <div
           className="prose prose-slate max-w-none"
-          dangerouslySetInnerHTML={{ __html: post.content ?? '' }}
+          dangerouslySetInnerHTML={{ __html: sanitizeContent(post.content) }}
         />
 
         <PostImageGallery images={postImages ?? []} />

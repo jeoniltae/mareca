@@ -15,6 +15,7 @@ import { BackToListLink } from '@/components/shared/BackToListLink'
 import { Calendar, Eye, User, MapPin, Clock, ExternalLink, Newspaper } from 'lucide-react'
 import Image from 'next/image'
 import { transformImageLinks } from '@/lib/transform-content'
+import { sanitizeContent } from '@/lib/sanitize-content'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -241,7 +242,7 @@ export default async function OpenLectureDetailPage({ params }: Props) {
             {isNotice ? (
               <div
                 className="prose prose-slate max-w-none text-sm"
-                dangerouslySetInnerHTML={{ __html: transformImageLinks(post.content) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeContent(transformImageLinks(post.content)) }}
               />
             ) : (
               <div className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">

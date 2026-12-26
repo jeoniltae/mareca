@@ -39,7 +39,7 @@ base_branch: main         # Vercel이 main push 시 자동 배포
 
 ## REVIEW
 - `docs/coding-guidelines.md` "하지 말아야 할 것" 항목을 diff에 대조한다
-- 사용자 입력을 `dangerouslySetInnerHTML`로 렌더하는 경로가 새로 생기지 않았는지 확인한다 (서버 sanitize 미도입 상태 — `docs/todo.md`)
+- 사용자 입력을 `dangerouslySetInnerHTML`로 렌더하는 경로가 `sanitizeContent()`를 거치는지 확인한다
 - 새 경로가 접근 제한 영역(`/resources/*`, `/report/minutes`, `/online-admin/*`)이면 sitemap·llms.txt에 들어가지 않았는지 확인한다
 
 ## SHIP

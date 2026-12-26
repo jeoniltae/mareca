@@ -12,12 +12,12 @@ CLAUDE.md에서 분리한 작업 목록. 상태 표기는 `[미착수]` / `[보�
 | 상태 | 항목 | 핵심 |
 |---|---|---|
 | 미착수 | [로고 기반 브랜드 컬러 시스템 전면 적용](#미착수-로고-기반-브랜드-컬러-시스템-전면-적용) | sky/slate → 로고 추출 네이비·그린·골드·크림으로 교체. 20~25개 파일 |
-| 미착수 | [게시글 본문 서버 sanitize 도입 (선행 취약점)](#미착수-게시글-본문-서버-sanitize-도입-선행-취약점) | 저장된 XSS를 막을 수단이 없다. `sanitize-html` 화이트리스트 도입 |
 | 미착수 | [에디터 이미지 고아 파일 — 탭 닫기·뒤로가기 경로 정리](#미착수-에디터-이미지-고아-파일--탭-닫기뒤로가기-경로-정리) | 탭 닫기·뒤로가기로 이탈하면 업로드 이미지가 버킷에 남는다 |
 | 보류 | [404/500 페이지에서 "이전 페이지" 버튼(BackButton) 클릭 후 GNB 애니메이션·인터랙션 불작동](#보류-404500-페이지에서-이전-페이지-버튼backbutton-클릭-후-gnb-애니메이션인터랙션-불작동) | `router.back()` 후 GNB 애니메이션·hover 불작동. 여러 접근 모두 실패 |
 | 보류 | [Server Action 공통 부채 — board 필터 · 0건 판정 · 상세 revalidate](#보류-server-action-공통-부채--board-필터--0건-판정--상세-revalidate) | 액션 6개 전부 해당. **인지 후 의도적 보류** — 재검토 조건 명시 |
 | 보류 | [해시태그 링크 · 태그별 목록 페이지](#보류-해시태그-링크--태그별-목록-페이지) | 태그를 내부 링크로 만들면 실질 SEO 이득. 태그당 글이 적어 thin content 위험 — 게시물이 쌓인 뒤 |
 | 참고 | [PWA 개발 시 서비스 워커 stale 캐시 주의](#참고-pwa-개발-시-서비스-워커-stale-캐시-주의) | `npm start` 한 번이면 SW가 등록돼 `npm run dev`에서도 요청을 가로챈다 |
+| 완료 | [게시글 본문 서버 sanitize 도입 (선행 취약점)](#완료-게시글-본문-서버-sanitize-도입-선행-취약점) | 상세 화면 13곳에서 출력 직전에 `sanitizeContent`로 거른다. 2026-12-26 |
 | 완료 | [관리자 권한 — 모든 게시글 수정/삭제](#완료-관리자-권한--모든-게시글-수정삭제) | `profiles.is_admin` 기반으로 수정·삭제 권한에 관리자 예외 추가 |
 | 완료 | [관련기사 상세 페이지 및 카카오톡 공유 기능](#완료-관련기사-상세-페이지-및-카카오톡-공유-기능) | 외부 기사를 카카오로 공유하려고 마레카 도메인 상세 페이지를 둠 |
 | 완료 | [언론기사 RSS 피드 수집 게시판](#완료-언론기사-rss-피드-수집-게시판) | GitHub Actions cron으로 기독일보·크리스천투데이 RSS 수집 |
@@ -48,13 +48,6 @@ CLAUDE.md에서 분리한 작업 목록. 상태 표기는 `[미착수]` / `[보�
   4. `brand-gold` 포인트 컬러 선별 적용 (활성 카테고리, NEW 뱃지 등)
   5. 전체 화면 검토 및 미세 조정
 - 예상 수정 파일: 약 20~25개 / 예상 소요 시간: 약 1시간
-
-### [미착수] 게시글 본문 서버 sanitize 도입 (선행 취약점)
-
-- 배경: `createPost` / `updatePost`가 `content`를 검증 없이 저장하고 13개 상세 페이지가 `dangerouslySetInnerHTML`로 렌더 → 조작된 요청으로 저장된 XSS를 막을 수단이 없다. **HTML 소스 편집기와 무관하게 이미 존재하는 문제**이며, 소스 편집 결과가 항상 Tiptap을 통과하므로 그 기능이 새로 만드는 위험은 아니다
-- 방향: `sanitize-html` 도입 후 `createPost` / `updatePost`의 `content`에 화이트리스트 적용
-- 주의: Tiptap이 생성하는 `style="text-align:…"`(TextAlign), `<span style="color:…">`(Color), `<mark>`(Highlight), `colspan`/`rowspan`/`colwidth`(Table), `class`(Image·Link)를 모두 허용해야 한다. 하나라도 빠지면 기존 글 재저장 시 서식이 파괴된다
-- 주의: 오픈강좌는 `category !== '공지'`일 때 본문이 평문이라 sanitize하면 `<`가 escape된다 — 조건부 적용 필요
 
 ### [미착수] 에디터 이미지 고아 파일 — 탭 닫기·뒤로가기 경로 정리
 
@@ -147,6 +140,14 @@ Supabase UPDATE/DELETE는 필터·RLS에 걸려 0행이어도 `error`가 `null`�
 ---
 
 ## 완료 (아카이브)
+
+### [완료] 게시글 본문 서버 sanitize 도입 (선행 취약점)
+
+- 배경: `createPost` / `updatePost`가 `content`를 검증 없이 저장하고 13개 상세 페이지가 `dangerouslySetInnerHTML`로 렌더 → 조작된 요청으로 저장된 XSS를 막을 수단이 없다. **HTML 소스 편집기와 무관하게 이미 존재하는 문제**이며, 소스 편집 결과가 항상 Tiptap을 통과하므로 그 기능이 새로 만드는 위험은 아니다
+- 방향: `sanitize-html` 도입 후 `createPost` / `updatePost`의 `content`에 화이트리스트 적용
+- 주의: Tiptap이 생성하는 `style="text-align:…"`(TextAlign), `<span style="color:…">`(Color), `<mark>`(Highlight), `colspan`/`rowspan`/`colwidth`(Table), `class`(Image·Link)를 모두 허용해야 한다. 하나라도 빠지면 기존 글 재저장 시 서식이 파괴된다
+- 주의: 오픈강좌는 `category !== '공지'`일 때 본문이 평문이라 sanitize하면 `<`가 escape된다 — 조건부 적용 필요
+- **완료 (2026-12-26)** — 저장할 때가 아니라 **출력할 때** 거른다. Supabase에 직접 보내는 요청은 Server Action을 건너뛰므로 저장 시점 sanitize로는 막을 수 없다. 허용 목록은 `src/lib/sanitize-content.ts`, 결정 기록은 `docs/context-notes.md`
 
 ### [완료] 관리자 권한 — 모든 게시글 수정/삭제
 
