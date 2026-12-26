@@ -12,6 +12,7 @@ import { PostFileDownloadList } from '@/features/posts/PostFileDownloadList'
 import { VideoPlayer } from '@/features/posts/VideoPlayer'
 import { getPostVideo } from '@/features/posts/video-actions'
 import { videoObjectJsonLd } from '@/lib/json-ld'
+import { sanitizeContent } from '@/lib/sanitize-content'
 import { Eye, Calendar, Tag, User } from 'lucide-react'
 import { ShareButtons } from '@/components/shared/ShareButtons'
 import { BackToListLink } from '@/components/shared/BackToListLink'
@@ -114,7 +115,7 @@ export default async function ClubNewsDetailPage({ params }: Props) {
 
         <div
           className="prose prose-slate max-w-none"
-          dangerouslySetInnerHTML={{ __html: post.content ?? '' }}
+          dangerouslySetInnerHTML={{ __html: sanitizeContent(post.content) }}
         />
 
         <PostImageGallery images={postImages ?? []} />
