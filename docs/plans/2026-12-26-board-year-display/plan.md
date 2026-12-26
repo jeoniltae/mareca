@@ -40,11 +40,11 @@
 - [ ] 사용자 확인 후 다음으로 진행
 
 ### 2단계: 날짜 형식 통일
-- [ ] 작업 4: 메인과 공지사항에 적용하고 칸 폭 확정
-- [ ] 작업 5: 나머지 목록 11개에 적용, `formatMonthDay` 삭제
+- [x] 작업 4: 메인과 공지사항에 적용하고 칸 폭 확정
+- [x] 작업 5: 나머지 목록 11개에 적용, `formatMonthDay` 삭제
 
 ### 3단계: 문서
-- [ ] 작업 6: 문서 갱신
+- [x] 작업 6: 문서 갱신
 
 ### 체크포인트: 완료
 - [ ] `npx vitest run` · 변경 파일 `npx eslint` · `npx tsc --noEmit` · `npm run build` 통과
@@ -99,9 +99,9 @@
 **설명:** `src/app/page.tsx`의 총회소식·공지사항과 `src/app/news/notice/page.tsx`를 `formatYMD`로 바꾼다. 공지사항 PC 날짜 칸을 `w-18`로 넓히고 실제 글자 폭을 잰다.
 
 **완료 기준:**
-- [ ] 메인의 총회소식·공지사항·관련기사 날짜가 같은 형식이다
-- [ ] PC 날짜 칸에서 `scrollWidth <= clientWidth`이다
-- [ ] 360px·640px·1280px에서 가로 스크롤이 없고 날짜가 줄바꿈되지 않는다
+- [x] 메인의 총회소식·공지사항·관련기사 날짜가 같은 형식이다
+- [x] PC 날짜 칸에서 `scrollWidth <= clientWidth`이다
+- [x] 360px·640px·1280px에서 가로 스크롤이 없고 날짜가 줄바꿈되지 않는다
 
 **검증:**
 - [ ] `npx vitest run` (`formatYMD`의 한국 시간 연말 경계 테스트 추가)
@@ -114,8 +114,8 @@
 **설명:** `news/all`, `club-news/news`, `community/free`·`message`·`voice`, 접근 제한 게시판 6개의 `page.tsx`에 작업 4와 같은 치환을 한다(파일마다 호출 2곳, 칸 폭 1곳).
 
 **완료 기준:**
-- [ ] `src`에 `formatMonthDay`와 `w-10 text-right` 참조가 0건
-- [ ] 공개 목록 4개와 메시지에서 날짜가 `YYYY.MM.DD`로 나온다
+- [x] `src`에 `formatMonthDay`와 `w-10 text-right` 참조가 0건
+- [x] 공개 목록 4개와 메시지에서 날짜가 `YYYY.MM.DD`로 나온다
 
 **검증:**
 - [ ] `npx tsc --noEmit`, `npm run build`
@@ -128,7 +128,7 @@
 **설명:** `docs/todo.md`에 완료 항목을, `docs/context-notes.md` 맨 위에 결정 기록을 추가한다. 2026-05-11의 "올해는 연도 생략" 결정을 대체한다고 적는다. 기존 기록은 고치지 않는다. 새 페이지·DB 변경이 없으므로 `CLAUDE.md`와 SEO 문서는 대상이 아니다.
 
 **완료 기준:**
-- [ ] 두 문서에 연도 목록이 자동이며 매년 할 일이 없다는 점이 적혀 있다
+- [x] 두 문서에 연도 목록이 자동이며 매년 할 일이 없다는 점이 적혀 있다
 
 **검증:** 해당 없음 (문서)
 **의존:** 작업 5 / **규모:** S

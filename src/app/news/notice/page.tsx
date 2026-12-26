@@ -1,6 +1,6 @@
 ﻿import { AuthorIcon } from '@/components/shared/AuthorIcon'
 import { createClient } from '@/lib/supabase-server'
-import { formatMonthDay, isNewPost } from '@/lib/date'
+import { formatYMD, isNewPost } from '@/lib/date'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Pagination } from '@/components/shared/Pagination'
 import { BoardSearch } from '@/components/shared/BoardSearch'
@@ -155,7 +155,7 @@ type PostRowProps = {
 }
 
 function PostRow({ post, isPinned, rowNumber }: PostRowProps) {
-  const formatted = formatMonthDay(post.created_at)
+  const formatted = formatYMD(post.created_at)
   const isNew = isNewPost(post.created_at)
   return (
     <Link href={`/news/notice/${post.id}`} className={cn('group py-3.5 px-2 -mx-2 rounded-lg hover:bg-slate-50 transition-colors flex sm:hidden items-center gap-2', isPinned && 'bg-slate-50/80 hover:bg-slate-100/80')}>
@@ -174,7 +174,7 @@ function PostRow({ post, isPinned, rowNumber }: PostRowProps) {
 }
 
 function PostRowDesktop({ post, isPinned, rowNumber }: PostRowProps) {
-  const formatted = formatMonthDay(post.created_at)
+  const formatted = formatYMD(post.created_at)
   const isNew = isNewPost(post.created_at)
   return (
     <Link href={`/news/notice/${post.id}`} className={cn('group hidden sm:flex items-center gap-3 py-3.5 px-2 -mx-2 rounded-lg hover:bg-slate-50 transition-colors', isPinned && 'bg-slate-50/80 hover:bg-slate-100/80')}>
@@ -190,7 +190,7 @@ function PostRowDesktop({ post, isPinned, rowNumber }: PostRowProps) {
       </div>
       <div className="shrink-0 flex items-center gap-3 text-xs text-slate-400">
         <span className="flex items-center justify-end gap-1 w-28"><AuthorIcon isAdmin={post.profiles?.is_admin} isMasters={post.profiles?.is_masters} /><span className="truncate">{post.profiles?.nickname ?? '알 수 없음'}</span></span>
-        <span className="w-10 text-right">{formatted}</span>
+        <span className="w-18 text-right">{formatted}</span>
         <span className="flex items-center gap-1 w-12 justify-end"><Eye size={11} />{post.views}</span>
       </div>
     </Link>

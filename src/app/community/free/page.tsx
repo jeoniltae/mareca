@@ -1,6 +1,6 @@
 ﻿import { AuthorIcon } from '@/components/shared/AuthorIcon'
 import { createClient } from "@/lib/supabase-server";
-import { formatMonthDay, isNewPost } from "@/lib/date";
+import { formatYMD, isNewPost } from "@/lib/date";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Pagination } from "@/components/shared/Pagination";
 import { cn } from "@/lib/utils";
@@ -215,7 +215,7 @@ type PostRowProps = {
 };
 
 function PostRow({ post, isPinned }: PostRowProps) {
-  const formatted = formatMonthDay(post.created_at);
+  const formatted = formatYMD(post.created_at);
   const isNew = isNewPost(post.created_at);
 
   return (
@@ -270,7 +270,7 @@ function PostRow({ post, isPinned }: PostRowProps) {
 }
 
 function PostRowDesktop({ post, isPinned }: PostRowProps) {
-  const formatted = formatMonthDay(post.created_at);
+  const formatted = formatYMD(post.created_at);
   const isNew = isNewPost(post.created_at);
 
   return (
@@ -312,7 +312,7 @@ function PostRowDesktop({ post, isPinned }: PostRowProps) {
             <AuthorIcon isAdmin={post.profiles?.is_admin} isMasters={post.profiles?.is_masters} />
             <span className="truncate">{post.profiles?.nickname ?? "알 수 없음"}</span>
           </span>
-        <span className="w-10 text-right">{formatted}</span>
+        <span className="w-18 text-right">{formatted}</span>
         <span className="flex items-center gap-1 w-12 justify-end">
           <Eye size={11} />
           {post.views}
