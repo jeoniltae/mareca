@@ -36,9 +36,9 @@ UI는 모바일 우선 반응형 웹으로 제작한다.
 - API Route 없음 — Server Action 사용
 
 #### 인증 (Auth)
-- 로그인 방식: Magic Link (이메일) + 카카오 OAuth + 네이버 OAuth
+- 로그인 방식: Magic Link (이메일). `admin`·`masters` 계정만 전용 페이지(`/login/admin`·`/login/masters`)에서 비밀번호로 로그인
 - 회원가입 화면 없음 — 최초 로그인 시 자동 가입 처리
-- 비밀번호 없음
+- 일반 회원은 비밀번호 없음
 
 #### 접근 제어 (RLS 정책)
 - 게시글 읽기: 비로그인 포함 누구나 허용. **단 접근 제한 게시판(`sermon`·`worship`·`pastoral`·`education`·`minutes`·`church-plan`)과 그 첨부는 `masters@mareca.org`·`admin@mareca.org`만** (`restricted_boards_select` 정책)
