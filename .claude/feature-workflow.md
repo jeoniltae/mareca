@@ -31,6 +31,7 @@ base_branch: main         # Vercel이 main push 시 자동 배포
   - 사용자가 커밋한 뒤에는 스킬의 "사용자가 단계 도중에 직접 커밋했을 때" 규칙으로 검증 내용과 커밋 내용을 대조한다
 
 ## VERIFY
+- 마지막에 `stability-check` 스킬을 실행한다. 판정이 "차단"이면 VERIFY를 끝내지 않는다. 앞에서 통과한 테스트·린트·빌드는 코드가 그대로면 다시 돌리지 않는다
 - 린트는 `npm run lint`, 빌드는 `npm run build`
 - 게시판 상세를 건드렸으면: 다른 board 글 id로 같은 경로를 요청해 not-found가 나오는지 확인한다 (not-found가 HTTP 200인 것은 기존 동작)
 - 로그인·권한이 걸린 화면을 건드렸으면: 로그아웃 상태 직접 URL 진입 + 화면 이동 두 경로로 확인한다
@@ -42,9 +43,10 @@ base_branch: main         # Vercel이 main push 시 자동 배포
 - 새 경로가 접근 제한 영역(`/resources/*`, `/report/minutes`, `/online-admin/*`)이면 sitemap·llms.txt에 들어가지 않았는지 확인한다
 
 ## SHIP
+- VERIFY 이후 코드를 고쳤으면(REVIEW 수정 포함) `deploy-gate` 전에 `stability-check`를 다시 실행한다
 - `docs/todo.md`의 해당 항목 상태를 갱신한다 (`[미착수]` / `[보류]` / `[완료]`, 완료 항목도 지우지 않는다)
 - 작업 중 결정과 DDL은 `docs/context-notes.md` 맨 위(최신순)에 기록한다
 - 기능별 문서(`docs/features/<기능>.md`)가 있으면 갱신한다
 - `CLAUDE.md`의 구조표·DB 스키마·SEO 가이드가 바뀌었으면 갱신한다
 - 남은 미커밋 변경이 있으면 커밋 메시지 초안만 제시한다 (커밋·푸시는 사용자가 직접 한다)
-- main push는 곧 프로덕션 배포다
+- main push는 곧 프로덕션 배포다. 배포가 끝나면 `/stability-check prod`로 운영 사이트를 확인하도록 안내한다
