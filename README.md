@@ -5,7 +5,7 @@
 
 - 게시글 읽기와 쓰기를 지원합니다. 리치 텍스트 에디터, 이미지·파일 첨부, 유튜브·Mux 영상을 쓸 수 있습니다.
 - 게시글을 카카오톡으로 공유할 수 있습니다.
-- 로그인은 매직 링크(이메일), 카카오, 네이버 중 하나로 합니다. 회원가입 화면은 없고 처음 로그인할 때 자동으로 가입됩니다.
+- 로그인은 매직 링크(이메일)로 합니다. 회원가입 화면은 없고 처음 로그인할 때 자동으로 가입됩니다.
 - 외부 언론 기사를 RSS로 자동 수집합니다(GitHub Actions, 6시간 간격).
 - PWA로 홈 화면에 설치할 수 있습니다.
 
@@ -44,8 +44,6 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_KAKAO_JS_KEY` | 카카오톡 공유 (Kakao JavaScript 키) | 공유 기능 사용 시 |
 | `MUX_TOKEN_ID` / `MUX_TOKEN_SECRET` | Mux 영상 업로드 (서버 전용) | 클럽소식 영상 사용 시 |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_KEY` | RSS 수집 스크립트 (`scripts/rss-sync.js`) | 스크립트 실행 시 |
-
-카카오·네이버 OAuth는 코드가 아니라 Supabase Dashboard의 Auth Providers에서 설정합니다.
 
 > `NEXT_PUBLIC_`이 붙지 않은 키는 클라이언트 번들에 들어가면 안 됩니다. 서비스 키는 Server Action이나 스크립트에서만 쓰세요.
 

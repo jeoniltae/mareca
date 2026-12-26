@@ -23,7 +23,7 @@ base_branch: main         # Vercel이 main push 시 자동 배포
 ## BUILD
 - 코딩 규칙·금지 사항: `docs/coding-guidelines.md` ("하지 말아야 할 것", 새 파일 첫 줄 한국어 주석)
 - 컨벤션: `CLAUDE.md` "코드 컨벤션" (named export, `cn()`, 인라인 스타일 금지, Server Component 기본)
-- 코드의 `mareca.kr` 이메일은 Supabase 계정용 더미다. 실제 도메인은 `mareca.org`. 새 실제 주소를 만들지 않는다
+- 코드의 `admin@mareca.org`·`masters@mareca.org`는 비밀번호로 로그인하는 Supabase 계정 주소다(메일함 없음). 소유하지 않은 도메인의 주소를 계정에 쓰지 않는다 — Magic Link가 그 도메인 주인에게 간다
 - 테스트는 유틸 함수 단위 테스트(Vitest)만 쓴다. 컴포넌트·E2E 테스트는 추가하지 않는다 (의도적 결정)
 - 커밋: **사용자가 직접 한다. Claude는 `git commit`을 실행하지 않고 커밋 메시지만 작성한다** (2026-11-02 사용자 결정)
   - 단위는 `docs/coding-guidelines.md` §9(시맨틱 커밋) — 작업 하나가 검증까지 끝나면 포함할 파일 목록 + 메시지를 제시한다
