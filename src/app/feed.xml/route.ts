@@ -3,18 +3,13 @@ import { createClient } from '@/lib/supabase-server'
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.mareca.org'
 
+// 공개 게시판만 넣는다. 응답이 공용 캐시(s-maxage)에 저장되므로 접근 제한 게시판을 넣으면 누구에게나 노출된다
 const BOARD_PATH_MAP: Record<string, string> = {
   news: '/news/all',
   notice: '/news/notice',
   message: '/community/message',
   voice: '/community/voice',
   free: '/community/free',
-  sermon: '/resources/sermon',
-  education: '/resources/education',
-  pastoral: '/resources/pastoral',
-  worship: '/resources/worship',
-  minutes: '/report/minutes',
-  'church-plan': '/online-admin/plan',
   'club-news': '/club-news/news',
 }
 
@@ -24,12 +19,6 @@ const BOARD_LABEL: Record<string, string> = {
   message: '마스터스 메시지',
   voice: 'Plus Voice',
   free: '자유게시판',
-  sermon: '설교자료실',
-  education: '교육자료실',
-  pastoral: '목회자료실',
-  worship: '예배자료실',
-  minutes: '총회의사록',
-  'church-plan': '교회계획',
   'club-news': '클럽소식',
 }
 
@@ -48,11 +37,11 @@ export async function GET() {
   const { data: posts } = await supabase
     .from('posts')
     .select('id, board, title, content, created_at')
+    .in('board', Object.keys(BOARD_PATH_MAP))
     .order('created_at', { ascending: false })
     .limit(50)
 
   const items = (posts ?? [])
-    .filter((post) => BOARD_PATH_MAP[post.board])
     .map((post) => {
       const boardPath = BOARD_PATH_MAP[post.board]
       const url = `${BASE_URL}${boardPath}/${post.id}`

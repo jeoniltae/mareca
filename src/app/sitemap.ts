@@ -10,7 +10,7 @@ const BOARD_PATH_MAP: Record<string, string> = {
   'message': '/community/message',
   'voice': '/community/voice',
   'free': '/community/free',
-  'album': '/community/album',
+  'gallery': '/community/album',
   'reformed-tv': '/community/reformed-tv',
   'philosophia': '/community/philosophia',
   'open-lecture': '/community/open-lecture',
