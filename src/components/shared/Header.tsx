@@ -107,8 +107,8 @@ const megaMenuVariants = {
   exit: { opacity: 0, y: -6, transition: { duration: 0.15, ease: 'easeIn' as const } },
 }
 
-const MASTERS_EMAIL = 'masters@mareca.kr'
-const ADMIN_EMAIL = 'admin@mareca.kr'
+const MASTERS_EMAIL = 'masters@mareca.org'
+const ADMIN_EMAIL = 'admin@mareca.org'
 
 export function Header() {
   const pathname = usePathname()

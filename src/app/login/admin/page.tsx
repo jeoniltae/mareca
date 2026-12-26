@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { ShieldCheck, Loader2, Eye, EyeOff } from 'lucide-react'
 
-const ADMIN_EMAIL = 'admin@mareca.kr'
+const ADMIN_EMAIL = 'admin@mareca.org'
 
 export default function AdminLoginPage() {
   const router = useRouter()

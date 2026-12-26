@@ -24,7 +24,7 @@ export async function createPost(formData: FormData): Promise<string> {
   const board = (formData.get('board') as string) || 'free'
 
   if (category === '공지') {
-    const canPin = user.email === 'masters@mareca.kr' ||
+    const canPin = user.email === 'masters@mareca.org' ||
       ((await supabase.from('profiles').select('is_admin').eq('id', user.id).maybeSingle()) as unknown as { data: { is_admin: boolean | null } | null }).data?.is_admin === true
     if (!canPin) throw new Error('공지 카테고리는 관리자만 사용할 수 있습니다.')
   }
@@ -58,7 +58,7 @@ export async function updatePost(id: string, formData: FormData, boardPath = '/c
 
   const profileResult = (await supabase.from('profiles').select('is_admin').eq('id', user.id).maybeSingle()) as unknown as { data: { is_admin: boolean | null } | null }
   const isAdmin = profileResult.data?.is_admin === true
-  const canPin = isAdmin || user.email === 'masters@mareca.kr'
+  const canPin = isAdmin || user.email === 'masters@mareca.org'
 
   if (category === '공지' && !canPin) throw new Error('공지 카테고리는 관리자만 사용할 수 있습니다.')
 

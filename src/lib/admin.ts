@@ -1,7 +1,7 @@
 // 관리자 여부를 확인하는 서버 전용 유틸리티
 import { createClient } from '@/lib/supabase-server'
 
-const MASTERS_EMAIL = 'masters@mareca.kr'
+const MASTERS_EMAIL = 'masters@mareca.org'
 
 export async function getIsAdmin(): Promise<boolean> {
   const supabase = await createClient()

@@ -41,7 +41,7 @@ UI는 모바일 우선 반응형 웹으로 제작한다.
 - 비밀번호 없음
 
 #### 접근 제어 (RLS 정책)
-- 게시글 읽기: 비로그인 포함 누구나 허용. **단 접근 제한 게시판(`sermon`·`worship`·`pastoral`·`education`·`minutes`·`church-plan`)과 그 첨부는 `masters@mareca.kr`·`admin@mareca.kr`만** (`restricted_boards_select` 정책)
+- 게시글 읽기: 비로그인 포함 누구나 허용. **단 접근 제한 게시판(`sermon`·`worship`·`pastoral`·`education`·`minutes`·`church-plan`)과 그 첨부는 `masters@mareca.org`·`admin@mareca.org`만** (`restricted_boards_select` 정책)
   - 제한 게시판이나 허용 계정을 바꾸면 해당 `layout.tsx`의 `ALLOWED_EMAILS`와 RLS(정책 게시판 목록·`can_read_restricted()`)를 함께 고친다. 화면 가드만으로는 막히지 않는다
 - 게시글 쓰기/수정/삭제: 로그인 사용자만 허용
 - 본인 게시글만 수정/삭제 가능
@@ -220,7 +220,7 @@ alter table public.새테이블 enable row level security;
 - `public/llms.txt` — AI 검색·답변 엔진을 위한 사이트 개요 및 핵심 섹션 링크(llmstxt.org 표준 포맷). 게시글 개별 URL은 나열하지 않음(sitemap.xml의 역할)
 
 ### 접근 제한으로 사이트맵/llms.txt에서 제외된 경로
-- `/resources/*` — `src/app/resources/layout.tsx`에서 특정 이메일(`masters@mareca.kr`, `admin@mareca.kr`)만 허용, 그 외 `/`로 리다이렉트
+- `/resources/*` — `src/app/resources/layout.tsx`에서 특정 이메일(`masters@mareca.org`, `admin@mareca.org`)만 허용, 그 외 `/`로 리다이렉트
 - `/report/minutes` — `src/app/report/layout.tsx`에서 동일한 이메일 제한
 - `/online-admin/*` — 로그인 필요
 - 위 경로들의 게시글 상세 URL도 `BOARD_PATH_MAP`에서 제외됨

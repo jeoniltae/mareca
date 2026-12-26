@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase-server'
 
-const ALLOWED_EMAILS = ['masters@mareca.kr', 'admin@mareca.kr']
+const ALLOWED_EMAILS = ['masters@mareca.org', 'admin@mareca.org']
 
 export default async function ReportLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
