@@ -119,6 +119,7 @@ export type Database = {
           mux_upload_id: string
           post_id: string | null
           status: string
+          uploaded_by: string | null
         }
         Insert: {
           created_at?: string | null
@@ -129,6 +130,7 @@ export type Database = {
           mux_upload_id: string
           post_id?: string | null
           status?: string
+          uploaded_by?: string | null
         }
         Update: {
           created_at?: string | null
@@ -139,6 +141,7 @@ export type Database = {
           mux_upload_id?: string
           post_id?: string | null
           status?: string
+          uploaded_by?: string | null
         }
         Relationships: [
           {

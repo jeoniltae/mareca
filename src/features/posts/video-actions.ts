@@ -13,6 +13,7 @@ export type PostVideo = {
   status: string
   duration: number | null
   created_at: string | null
+  uploaded_by: string | null
 }
 
 export async function createMuxUploadUrl(): Promise<{ videoId: string; uploadUrl: string }> {
@@ -50,6 +51,8 @@ export async function linkVideoToPost(videoId: string, postId: string): Promise<
 
 export async function pollMuxVideoStatus(videoId: string): Promise<string> {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('로그인이 필요합니다')
 
   const { data: video } = await supabase
     .from('post_videos')
@@ -89,24 +92,28 @@ export async function pollMuxVideoStatus(videoId: string): Promise<string> {
   return newStatus
 }
 
+// Server Action은 화면 없이도 호출된다. 원본은 되살릴 수 없으므로 DB 행을 먼저 지워
+// RLS(올린 사람·글 작성자·관리자)가 허용한 경우에만 Mux 원본을 지운다 — 순서를 바꾸지 말 것
 export async function deleteMuxVideo(videoId: string): Promise<void> {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return
 
-  const { data: video } = await supabase
+  const { data: deleted, error } = await supabase
     .from('post_videos')
-    .select('mux_asset_id')
+    .delete()
     .eq('id', videoId)
-    .single()
+    .select('mux_asset_id')
+    .maybeSingle()
 
-  if (video?.mux_asset_id) {
-    try {
-      await mux.video.assets.delete(video.mux_asset_id)
-    } catch {
-      // 이미 삭제되었거나 없는 에셋이어도 DB는 정리
-    }
+  if (error) throw new Error(error.message)
+  if (!deleted?.mux_asset_id) return
+
+  try {
+    await mux.video.assets.delete(deleted.mux_asset_id)
+  } catch {
+    // 이미 삭제되었거나 없는 에셋이면 무시
   }
-
-  await supabase.from('post_videos').delete().eq('id', videoId)
 }
 
 export async function getPostVideo(postId: string): Promise<PostVideo | null> {
