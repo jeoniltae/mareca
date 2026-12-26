@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase-server'
 import { redirect, notFound } from 'next/navigation'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { PostForm } from '@/features/posts/PostForm'
-import { YEAR_CATEGORIES } from '@/lib/constants'
+import { getYearCategories } from '@/lib/date'
 import { getIsAdmin } from '@/lib/admin'
 
 interface Props {
@@ -55,7 +55,7 @@ export default async function EditMessagePage({ params }: Props) {
           postId={id}
           board="message"
           boardPath="/community/message"
-          categories={YEAR_CATEGORIES}
+          categories={getYearCategories()}
           initialValues={{
             title: post.title,
             category: post.category,

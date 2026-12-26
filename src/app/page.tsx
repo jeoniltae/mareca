@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     images: [OG_IMAGE],
   },
 }
-import { formatMonthDay, formatYMD } from '@/lib/date'
+import { formatYMD } from '@/lib/date'
 import {
   ArrowRight,
   ChevronRight,
@@ -80,7 +80,7 @@ async function QuickInfoSection() {
               ) : (newsPosts ?? []).map((item) => (
                 <li key={item.id} className="flex items-start gap-3">
                   <span className="text-slate-400 text-sm shrink-0 mt-0.5 tabular-nums">
-                    {formatMonthDay(item.created_at)}
+                    {formatYMD(item.created_at)}
                   </span>
                   <Link
                     href={`/news/all/${item.id}`}
@@ -110,7 +110,7 @@ async function QuickInfoSection() {
               ) : (notices ?? []).map((item) => (
                 <li key={item.id} className="flex items-start gap-3">
                   <span className="text-slate-400 text-sm shrink-0 mt-0.5 tabular-nums">
-                    {formatMonthDay(item.created_at)}
+                    {formatYMD(item.created_at)}
                   </span>
                   <Link
                     href={`/news/notice/${item.id}`}

@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { PostForm } from '@/features/posts/PostForm'
-import { YEAR_CATEGORIES } from '@/lib/constants'
+import { getYearCategories } from '@/lib/date'
 
 export const metadata = { title: '글쓰기 — 교회계획' }
 
@@ -36,7 +36,7 @@ export default async function NewPlanPostPage() {
           mode="create"
           board={BOARD}
           boardPath={BOARD_PATH}
-          categories={YEAR_CATEGORIES}
+          categories={getYearCategories()}
           cancelHref={BOARD_PATH}
         />
       </div>

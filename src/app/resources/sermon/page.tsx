@@ -1,9 +1,9 @@
 ﻿import { AuthorIcon } from '@/components/shared/AuthorIcon'
 import { createClient } from '@/lib/supabase-server'
-import { formatMonthDay, isNewPost } from '@/lib/date'
+import { formatYMD, isNewPost, getYearCategories } from '@/lib/date'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Pagination } from '@/components/shared/Pagination'
-import { YEAR_CATEGORIES, OG_IMAGE } from '@/lib/constants'
+import { OG_IMAGE } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { BoardSearch } from '@/components/shared/BoardSearch'
 import { PenSquare, Eye } from 'lucide-react'
@@ -22,9 +22,6 @@ const PAGE_SIZE = 10
 const BOARD = 'sermon'
 const BOARD_PATH = '/resources/sermon'
 
-const FILTER_CATEGORIES = ['전체', ...YEAR_CATEGORIES] as const
-type FilterCategory = typeof FILTER_CATEGORIES[number]
-
 interface Props {
   searchParams: Promise<{ page?: string; category?: string; q?: string }>
 }
@@ -32,9 +29,8 @@ interface Props {
 export default async function ResourcesSermonPage({ searchParams }: Props) {
   const { page: pageParam, category: categoryParam, q: qParam } = await searchParams
   const q = qParam?.trim() ?? ''
-  const category: FilterCategory = FILTER_CATEGORIES.includes(categoryParam as FilterCategory)
-    ? (categoryParam as FilterCategory)
-    : '전체'
+  const filterCategories = ['전체', ...getYearCategories()]
+  const category = filterCategories.find((c) => c === categoryParam) ?? '전체'
   const page = Math.max(1, Number(pageParam ?? 1) || 1)
   const from = (page - 1) * PAGE_SIZE
   const to = from + PAGE_SIZE - 1
@@ -72,7 +68,7 @@ export default async function ResourcesSermonPage({ searchParams }: Props) {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between gap-3 mb-5">
           <div className="flex gap-1.5 flex-wrap">
-            {FILTER_CATEGORIES.map((cat) => {
+            {filterCategories.map((cat) => {
               const isActive = cat === category
               const href = cat === '전체' ? BOARD_PATH : `${BOARD_PATH}?category=${encodeURIComponent(cat)}`
               return (
@@ -155,7 +151,7 @@ type PostRowProps = {
 }
 
 function PostRow({ post, basePath }: PostRowProps) {
-  const formatted = formatMonthDay(post.created_at)
+  const formatted = formatYMD(post.created_at)
   const isNew = isNewPost(post.created_at)
 
   return (
@@ -193,7 +189,7 @@ function PostRow({ post, basePath }: PostRowProps) {
 }
 
 function PostRowDesktop({ post, basePath }: PostRowProps) {
-  const formatted = formatMonthDay(post.created_at)
+  const formatted = formatYMD(post.created_at)
   const isNew = isNewPost(post.created_at)
 
   return (
@@ -221,7 +217,7 @@ function PostRowDesktop({ post, basePath }: PostRowProps) {
             <AuthorIcon isAdmin={post.profiles?.is_admin} isMasters={post.profiles?.is_masters} />
             <span className="truncate">{post.profiles?.nickname ?? '알 수 없음'}</span>
           </span>
-        <span className="w-10 text-right">{formatted}</span>
+        <span className="w-18 text-right">{formatted}</span>
         <span className="flex items-center gap-1 w-12 justify-end">
           <Eye size={11} />
           {post.views}

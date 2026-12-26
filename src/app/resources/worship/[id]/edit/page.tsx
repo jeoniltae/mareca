@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase-server'
 import { redirect, notFound } from 'next/navigation'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { PostForm } from '@/features/posts/PostForm'
-import { YEAR_CATEGORIES } from '@/lib/constants'
+import { getYearCategories } from '@/lib/date'
 import { getIsAdmin } from '@/lib/admin'
 
 const BOARD_PATH = '/resources/worship'
@@ -54,7 +54,7 @@ export default async function EditWorshipPostPage({ params }: Props) {
           mode="edit"
           postId={id}
           boardPath={BOARD_PATH}
-          categories={YEAR_CATEGORIES}
+          categories={getYearCategories()}
           initialValues={{
             title: post.title,
             category: post.category,
