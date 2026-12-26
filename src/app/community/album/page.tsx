@@ -1,12 +1,12 @@
 ﻿import { createClient } from "@/lib/supabase-server";
-import { formatYMD } from "@/lib/date";
+import { formatYMD, getYearCategories } from "@/lib/date";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Pagination } from "@/components/shared/Pagination";
 import { Link } from 'next-view-transitions'
 import { PenSquare, Images, Eye } from "lucide-react";
 import { AuthorIcon } from "@/components/shared/AuthorIcon";
 import { GalleryImage } from "@/features/gallery/GalleryImage";
-import { YEAR_CATEGORIES, OG_IMAGE } from '@/lib/constants'
+import { OG_IMAGE } from '@/lib/constants'
 
 import type { Metadata } from 'next'
 
@@ -18,18 +18,14 @@ export const metadata: Metadata = {
 }
 
 const PAGE_SIZE = 12;
-const FILTER_CATEGORIES = ['전체', ...YEAR_CATEGORIES] as const;
-type FilterCategory = typeof FILTER_CATEGORIES[number];
-
 interface Props {
   searchParams: Promise<{ page?: string; category?: string }>;
 }
 
 export default async function CommunityGalleryPage({ searchParams }: Props) {
   const { page: pageParam, category: categoryParam } = await searchParams;
-  const category: FilterCategory = FILTER_CATEGORIES.includes(categoryParam as FilterCategory)
-    ? (categoryParam as FilterCategory)
-    : '전체';
+  const filterCategories = ['전체', ...getYearCategories()];
+  const category = filterCategories.find((c) => c === categoryParam) ?? '전체';
   const page = Math.max(1, Number(pageParam ?? 1) || 1);
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
@@ -105,7 +101,7 @@ export default async function CommunityGalleryPage({ searchParams }: Props) {
 
         {/* 연도 필터 */}
         <div className="flex flex-wrap gap-2 mb-6">
-          {FILTER_CATEGORIES.map((cat) => {
+          {filterCategories.map((cat) => {
             const isActive = cat === category;
             const href = cat === '전체' ? '/community/album' : `/community/album?category=${encodeURIComponent(cat)}`;
             return (

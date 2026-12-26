@@ -1,9 +1,8 @@
 ﻿import { AuthorIcon } from '@/components/shared/AuthorIcon'
 import { createClient } from "@/lib/supabase-server";
-import { formatMonthDay, isNewPost } from "@/lib/date";
+import { formatMonthDay, isNewPost, getYearCategories } from "@/lib/date";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Pagination } from "@/components/shared/Pagination";
-import { YEAR_CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { BoardSearch } from "@/components/shared/BoardSearch";
 import { PenSquare, Eye } from "lucide-react";
@@ -22,9 +21,6 @@ export const metadata: Metadata = {
 const PAGE_SIZE = 10;
 const BOARD_PATH = '/community/message';
 
-const FILTER_CATEGORIES = ['전체', ...YEAR_CATEGORIES] as const;
-type FilterCategory = typeof FILTER_CATEGORIES[number];
-
 interface Props {
   searchParams: Promise<{ page?: string; category?: string; q?: string }>;
 }
@@ -32,9 +28,8 @@ interface Props {
 export default async function CommunityMessagePage({ searchParams }: Props) {
   const { page: pageParam, category: categoryParam, q: qParam } = await searchParams;
   const q = qParam?.trim() ?? '';
-  const category: FilterCategory = FILTER_CATEGORIES.includes(categoryParam as FilterCategory)
-    ? (categoryParam as FilterCategory)
-    : '전체';
+  const filterCategories = ['전체', ...getYearCategories()];
+  const category = filterCategories.find((c) => c === categoryParam) ?? '전체';
   const page = Math.max(1, Number(pageParam ?? 1) || 1);
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
@@ -76,7 +71,7 @@ export default async function CommunityMessagePage({ searchParams }: Props) {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between gap-3 mb-5">
           <div className="flex gap-1.5 flex-wrap">
-            {FILTER_CATEGORIES.map((cat) => {
+            {filterCategories.map((cat) => {
               const isActive = cat === category;
               const href = cat === '전체' ? BOARD_PATH : `${BOARD_PATH}?category=${encodeURIComponent(cat)}`;
               return (

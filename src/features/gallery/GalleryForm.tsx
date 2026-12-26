@@ -8,7 +8,7 @@ import { uploadGalleryImage, createGalleryPost, updateGalleryPost, deleteGallery
 import { GalleryImage } from './GalleryImage'
 import { ConfirmModal } from '@/components/shared/ConfirmModal'
 
-import { YEAR_CATEGORIES } from '@/lib/constants'
+import { getYearCategories } from '@/lib/date'
 
 interface GalleryFormProps {
   mode: 'create' | 'edit'
@@ -133,7 +133,7 @@ export function GalleryForm({
           className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-300 focus:border-sky-300 transition-all bg-white"
         >
           <option value="">연도를 선택하세요</option>
-          {YEAR_CATEGORIES.map((y) => (
+          {getYearCategories().map((y) => (
             <option key={y} value={y}>{y}</option>
           ))}
         </select>

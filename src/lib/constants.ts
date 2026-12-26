@@ -1,6 +1,3 @@
-export const YEAR_CATEGORIES = ['2026년도', '2025년도', '2024년도', '2023년도', '2022년도'] as const
-export type YearCategory = typeof YEAR_CATEGORIES[number]
-
 /**
  * 공유 썸네일 기본 이미지.
  * 페이지에서 openGraph를 선언하면 루트 layout의 openGraph가 통째로 대체되어 og:image가 사라진다.
