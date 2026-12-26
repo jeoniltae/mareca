@@ -96,7 +96,7 @@ docs/                # 작업 문서 (아래 참고)
 전체 스키마의 원본은 `src/types/supabase.ts`입니다. 컬럼을 바꾼 뒤에는 `npm run db:types`로 다시 만드세요.
 
 접근 제어는 Supabase RLS로 합니다.
-- 읽기: 누구나 할 수 있습니다.
+- 읽기: 누구나 할 수 있습니다. 단, 자료실·총회의사록·교회계획은 허용된 계정만 읽을 수 있습니다.
 - 쓰기: 로그인한 사용자만 할 수 있습니다.
 - 수정·삭제: 작성자 본인만 할 수 있습니다. 관리자(`profiles.is_admin`)는 모든 글을 수정·삭제할 수 있습니다.
 
@@ -107,14 +107,14 @@ docs/                # 작업 문서 (아래 참고)
 | board | 경로 |
 |---|---|
 | `news` · `notice` · `reformed-books` | `/news/all` · `/news/notice` · `/news/books` |
-| `message` · `voice` · `free` · `album` | `/community/message` · `/community/voice` · `/community/free` · `/community/album` |
+| `message` · `voice` · `free` · `gallery` | `/community/message` · `/community/voice` · `/community/free` · `/community/album` |
 | `reformed-tv` · `philosophia` · `open-lecture` | `/community/reformed-tv` · `/community/philosophia` · `/community/open-lecture` |
 | `club-news` | `/club-news/news` |
 | (RSS 수집 기사) | `/news/press` |
 
 다음 경로는 접근이 제한되어 sitemap과 `llms.txt`에서 뺐습니다.
 - `/resources/*`, `/report/minutes`: 지정된 계정만 볼 수 있습니다.
-- `/online-admin/*`: 로그인해야 볼 수 있습니다.
+- `/online-admin/*`: 지정된 계정만 볼 수 있습니다.
 
 ## SEO
 

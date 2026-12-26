@@ -41,7 +41,8 @@ UI는 모바일 우선 반응형 웹으로 제작한다.
 - 비밀번호 없음
 
 #### 접근 제어 (RLS 정책)
-- 게시글 읽기: 비로그인 포함 누구나 허용
+- 게시글 읽기: 비로그인 포함 누구나 허용. **단 접근 제한 게시판(`sermon`·`worship`·`pastoral`·`education`·`minutes`·`church-plan`)과 그 첨부는 `masters@mareca.kr`·`admin@mareca.kr`만** (`restricted_boards_select` 정책)
+  - 제한 게시판이나 허용 계정을 바꾸면 해당 `layout.tsx`의 `ALLOWED_EMAILS`와 RLS(정책 게시판 목록·`can_read_restricted()`)를 함께 고친다. 화면 가드만으로는 막히지 않는다
 - 게시글 쓰기/수정/삭제: 로그인 사용자만 허용
 - 본인 게시글만 수정/삭제 가능
 
