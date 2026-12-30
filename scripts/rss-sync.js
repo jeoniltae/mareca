@@ -1,4 +1,6 @@
 // @ts-check
+const fs = require('node:fs');
+const cheerio = require('cheerio');
 const RSSParser = require('rss-parser');
 const { createClient } = require('@supabase/supabase-js');
 
@@ -15,7 +17,13 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 const RSS_FEEDS = [
   // 기독일보 RSS는 본문 앞 200자 안팎만 보내므로 뒷부분의 키워드는 기사 페이지에서 찾는다
   { url: 'http://christiandaily.co.kr/rss', source_name: '기독일보', checkBody: true },
-  { url: 'https://www.christiantoday.co.kr/rss', source_name: '크리스천투데이' },
+  // 크리스천투데이 RSS는 기사 번호순 상위 20개뿐이라, 미리 써 두고 며칠 뒤 발행한 기사는 한 번도 실리지 않는다.
+  // 발행 시각순인 목회/신학 목록을 함께 확인한다
+  {
+    url: 'https://www.christiantoday.co.kr/rss',
+    source_name: '크리스천투데이',
+    listUrl: 'https://www.christiantoday.co.kr/sections/pd',
+  },
 ];
 
 const parser = new RSSParser({
@@ -35,6 +43,15 @@ const KEYWORDS = [
 
 // 기사 페이지를 한 번에 받는 개수 (언론사 서버 부담 제한)
 const BODY_FETCH_BATCH = 5;
+
+// 크리스천투데이 robots.txt의 Crawl-delay: 30
+const LIST_CRAWL_DELAY_MS = 30_000;
+
+// 목록에서 이미 확인한 기사 URL. Actions 캐시로 다음 실행에 넘겨 같은 기사를 다시 요청하지 않는다
+const CHECKED_FILE = '.rss-checked.json';
+
+/** @param {number} ms */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * @param {string | null | undefined} text
@@ -135,9 +152,93 @@ async function filterByBody(articles) {
 }
 
 /**
- * @param {{ url: string, source_name: string, checkBody?: boolean }} feed
+ * @param {string} url
+ * @returns {Promise<cheerio.CheerioAPI | null>}
  */
-async function syncFeed({ url, source_name, checkBody }) {
+async function fetchPage(url) {
+  try {
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(15000),
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; mareca-rss-bot/1.0)' },
+    });
+    return res.ok ? cheerio.load(await res.text()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** @returns {Set<string>} */
+function loadChecked() {
+  try {
+    return new Set(JSON.parse(fs.readFileSync(CHECKED_FILE, 'utf8')));
+  } catch {
+    return new Set(); // 첫 실행이거나 캐시가 만료됨 — 목록 전체를 다시 확인한다
+  }
+}
+
+/**
+ * 목록 페이지에서 RSS에 없는 기사를 찾아 본문에 키워드가 있는 항목을 반환
+ * @param {string} listUrl
+ * @param {string} source_name
+ * @param {Set<string>} rssUrls RSS에 본문까지 실려 이미 확인된 URL
+ */
+async function checkList(listUrl, source_name, rssUrls) {
+  await sleep(LIST_CRAWL_DELAY_MS);
+  const $list = await fetchPage(listUrl);
+  // 발행 시각이 있는 항목만 본문 목록이다 (사이드바의 인기·추천 기사 제외)
+  const entries = $list
+    ? $list('li:has(> .media-row time[datetime])').toArray().map((el) => ({
+        url: $list(el).find('h3 a').attr('href') ?? '',
+        published_at: ($list(el).find('time').attr('datetime') ?? '').slice(0, 10),
+      })).filter((e) => e.url && e.published_at)
+    : [];
+
+  if (entries.length === 0) {
+    console.error(`[${source_name}] 목록 확인 실패 (접속 오류 또는 페이지 구조 변경): ${listUrl}`);
+    return { success: false, matched: [], checked: [] };
+  }
+
+  const previous = loadChecked();
+  const checked = entries.map((e) => e.url).filter((u) => rssUrls.has(u) || previous.has(u));
+  const targets = entries.filter((e) => !checked.includes(e.url));
+  console.log(`[${source_name}] 목록 ${entries.length}건 중 ${targets.length}건 본문 확인`);
+
+  const matched = [];
+  let failures = 0;
+  for (const { url, published_at } of targets) {
+    await sleep(LIST_CRAWL_DELAY_MS);
+    const $ = await fetchPage(url);
+    const body = $?.('.article-content');
+    if (!$ || !body?.length) {
+      console.warn(`  [목록] 본문을 읽지 못함, 다음 실행에 재시도: ${url}`);
+      failures++;
+      continue;
+    }
+    checked.push(url);
+    body.find('script, style').remove();
+    const og_title = $('meta[property="og:title"]').attr('content') ?? null;
+    if (!matchesKeyword(og_title) && !matchesKeyword(body.text())) continue;
+    console.log(`  [목록] ${og_title}`);
+    matched.push({
+      url,
+      og_title,
+      og_image: $('meta[property="og:image"]').attr('content') ?? null,
+      og_description: $('meta[property="og:description"]').attr('content') ?? null,
+      source_name,
+      published_at,
+    });
+  }
+
+  // 한 건도 못 읽었으면 본문 마크업이 바뀐 것이므로 실패로 드러낸다
+  const success = targets.length === 0 || failures < targets.length;
+  if (!success) console.error(`[${source_name}] 목록 기사 본문을 한 건도 읽지 못했습니다.`);
+  return { success, matched, checked };
+}
+
+/**
+ * @param {{ url: string, source_name: string, checkBody?: boolean, listUrl?: string }} feed
+ */
+async function syncFeed({ url, source_name, checkBody, listUrl }) {
   console.log(`[${source_name}] 파싱 시작: ${url}`);
   let feed;
   try {
@@ -174,9 +275,17 @@ async function syncFeed({ url, source_name, checkBody }) {
     })
   );
 
+  // 목록 확인이 실패해도 RSS에서 찾은 기사는 저장한다
+  const list = listUrl
+    ? await checkList(listUrl, source_name, new Set(items.map((a) => a.url)))
+    : null;
+  if (list) articles.push(...list.matched);
+  const success = list?.success ?? true;
+
   if (articles.length === 0) {
     console.log(`[${source_name}] 항목 없음`);
-    return { success: true, count: 0 };
+    if (list?.success) fs.writeFileSync(CHECKED_FILE, JSON.stringify(list.checked));
+    return { success, count: 0 };
   }
 
   const { error } = await supabase
@@ -189,8 +298,11 @@ async function syncFeed({ url, source_name, checkBody }) {
     return { success: false, count: 0 };
   }
 
+  // 저장까지 끝난 뒤에 기록해야 저장 실패한 기사를 다음 실행에서 다시 찾는다
+  if (list?.success) fs.writeFileSync(CHECKED_FILE, JSON.stringify(list.checked));
+
   console.log(`[${source_name}] ${articles.length}건 upsert 완료`);
-  return { success: true, count: articles.length };
+  return { success, count: articles.length };
 }
 
 async function main() {
