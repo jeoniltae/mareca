@@ -20,7 +20,15 @@ jobs:
           node-version: 24
 
       - name: Install dependencies
-        run: npm install rss-parser @supabase/supabase-js
+        run: npm install rss-parser cheerio @supabase/supabase-js
+
+      # 이미 확인한 기사 목록. 스크립트(키워드)가 바뀌면 처음부터 다시 확인한다
+      - name: Restore checked articles
+        uses: actions/cache@v4
+        with:
+          path: .rss-checked.json
+          key: rss-checked-${{ hashFiles('scripts/rss-sync.js') }}-${{ github.run_id }}
+          restore-keys: rss-checked-${{ hashFiles('scripts/rss-sync.js') }}-
 
       - name: Run RSS sync
         run: node scripts/rss-sync.js

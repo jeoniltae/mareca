@@ -54,3 +54,6 @@ next-env.d.ts
 
 #/docs
 /docs/context-notes.md
+
+# RSS 수집 상태 (Actions 캐시로만 보관)
+.rss-checked.json
