@@ -47,6 +47,9 @@ const BODY_FETCH_BATCH = 5;
 // 크리스천투데이 robots.txt의 Crawl-delay: 30
 const LIST_CRAWL_DELAY_MS = 30_000;
 
+// 일시적인 접속 오류로 실행 전체가 실패하지 않도록 다시 시도하는 횟수
+const PAGE_FETCH_RETRIES = 2;
+
 // 목록에서 이미 확인한 기사 URL. Actions 캐시로 다음 실행에 넘겨 같은 기사를 다시 요청하지 않는다
 const CHECKED_FILE = '.rss-checked.json';
 
@@ -152,19 +155,27 @@ async function filterByBody(articles) {
 }
 
 /**
+ * 페이지를 받아 반환. 실패하면 이유를 남기고 크롤링 간격만큼 쉰 뒤 다시 시도한다
  * @param {string} url
  * @returns {Promise<cheerio.CheerioAPI | null>}
  */
 async function fetchPage(url) {
-  try {
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(15000),
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; mareca-rss-bot/1.0)' },
-    });
-    return res.ok ? cheerio.load(await res.text()) : null;
-  } catch {
-    return null;
+  for (let attempt = 0; attempt <= PAGE_FETCH_RETRIES; attempt++) {
+    if (attempt > 0) await sleep(LIST_CRAWL_DELAY_MS);
+    try {
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; mareca-rss-bot/1.0)' },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return cheerio.load(await res.text());
+    } catch (err) {
+      // 네이티브 fetch는 실제 원인(ECONNRESET 등)을 cause에 담는다
+      const reason = [err.message, err.cause?.code ?? err.cause?.message].filter(Boolean).join(' / ');
+      console.warn(`  접속 실패 (${attempt + 1}/${PAGE_FETCH_RETRIES + 1}회): ${reason} — ${url}`);
+    }
   }
+  return null;
 }
 
 /** @returns {Set<string>} */
@@ -194,7 +205,7 @@ async function checkList(listUrl, source_name, rssUrls) {
     : [];
 
   if (entries.length === 0) {
-    console.error(`[${source_name}] 목록 확인 실패 (접속 오류 또는 페이지 구조 변경): ${listUrl}`);
+    console.error(`[${source_name}] 목록 확인 실패 (${$list ? '페이지 구조 변경' : '접속 오류'}): ${listUrl}`);
     return { success: false, matched: [], checked: [] };
   }
 
@@ -229,8 +240,9 @@ async function checkList(listUrl, source_name, rssUrls) {
     });
   }
 
-  // 한 건도 못 읽었으면 본문 마크업이 바뀐 것이므로 실패로 드러낸다
-  const success = targets.length === 0 || failures < targets.length;
+  // 여러 건을 모두 못 읽었으면 장애나 마크업 변경이므로 실패로 드러낸다.
+  // 1건뿐이면 그 기사만의 문제일 수 있어 넘어간다. 못 읽은 기사는 다음 실행에 다시 확인하므로 장애가 이어지면 2건 이상이 된다
+  const success = failures < 2 || failures < targets.length;
   if (!success) console.error(`[${source_name}] 목록 기사 본문을 한 건도 읽지 못했습니다.`);
   return { success, matched, checked };
 }
